@@ -1,58 +1,88 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# api-location-materiel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Description
+API REST Laravel pour la gestion de location de matériel de camping et de sport. Elle permet de consulter les familles de matériel et les matériels disponibles, de filtrer les matériels par famille, et de gérer les matériels via des endpoints protégés par jeton Sanctum. Les utilisateurs authentifiés peuvent créer des matériels, tandis que la modification et la suppression sont réservées au propriétaire du matériel.
 
-## About Laravel
+## Les quatre rôles
+| Rôle | Modèle | Description |
+| --- | --- | --- |
+| Propriétaire (owner) | `User` | Utilisateur authentifié qui possède des matériels et peut créer/modifier/supprimer ses propres matériels. |
+| Ressource principale | `Materiel` | Matériel louable (nom, description, prix par jour, quantité, date d'achat, disponibilité), rattaché à un utilisateur et à une famille. |
+| Ressource parente | `Famille` | Catégorie de matériel (nom, slug). Lecture seule dans l'API. |
+| Étiquette | `Activite` | Activité associée aux matériels (nom, slug), relation N:N avec `Materiel`. |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Installation
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+### Bash
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate:fresh --seed
+php artisan test
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### PowerShell
+```powershell
+composer install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate:fresh --seed
+php artisan test
+php artisan serve
+```
 
-## Contributing
+## Comptes de test
+Comptes créés par `DatabaseSeeder` (mot de passe : `password`) :
+- `test@example.com` / `password` (Test User)
+- `second@example.com` / `password` (Second User)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Endpoints
+| Méthode | URI | Nom | Action | Auth |
+| --- | --- | --- | --- | --- |
+| GET | `/api/familles` | `api.familles.index` | Liste des familles | Non |
+| GET | `/api/familles/{famille}` | `api.familles.show` | Détail d'une famille | Non |
+| POST | `/api/login` | `api.login` | Connexion, émission d'un jeton | Non |
+| POST | `/api/logout` | `api.logout` | Déconnexion, révocation du jeton courant | Oui (Sanctum) |
+| GET | `/api/materiels` | `api.materiels.index` | Liste paginée des matériels (`?famille=<slug>`, `?per_page=`) | Non |
+| POST | `/api/materiels` | `api.materiels.store` | Création d'un matériel | Oui (Sanctum) |
+| GET | `/api/materiels/{materiel}` | `api.materiels.show` | Détail d'un matériel | Non |
+| PUT/PATCH | `/api/materiels/{materiel}` | `api.materiels.update` | Modification d'un matériel (propriétaire) | Oui (Sanctum) |
+| DELETE | `/api/materiels/{materiel}` | `api.materiels.destroy` | Suppression d'un matériel (propriétaire) | Oui (Sanctum) |
+| GET | `/api/user` | — | Utilisateur authentifié courant | Oui (Sanctum) |
 
-## Code of Conduct
+## Authentification par jeton
+L'API utilise Laravel Sanctum avec des jetons personnels (Bearer token).
+- `POST /api/login` avec `email` et `password` retourne un JSON contenant `token` (jeton en clair) et `token_type` (`Bearer`).
+- Les routes protégées doivent envoyer l'en-tête `Authorization: Bearer <token>` et `Accept: application/json`.
+- `POST /api/logout` révoque le jeton courant.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Codes d'erreur
+- `401` : non authentifié (jeton absent, invalide ou révoqué). Exemple : `{"message":"Unauthenticated."}`
+- `403` : authentifié mais non autorisé (Policy). Exemple : `{"message":"This action is unauthorized."}`
+- `404` : ressource introuvable. Exemple : `{"message":"No query results for model [App\\Models\\Materiel] 999999"}`
+- `422` : validation échouée. Exemple : `{"message":"...","errors":{"champ":["..."]}}` (messages en français).
 
-## Security Vulnerabilities
+## Exemple curl.exe
+```bash
+curl.exe -X POST http://localhost:8000/api/materiels ^
+  -H "Accept: application/json" ^
+  -H "Authorization: Bearer VOTRE_JETON" ^
+  -H "Content-Type: application/json" ^
+  -d "{\"famille_id\":1,\"nom\":\"Tente 2 places\",\"description\":\"Tente légère\",\"prix_par_jour\":15,\"quantite\":3,\"date_achat\":\"2026-05-10\",\"disponible\":true,\"activites\":[1]}"
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Collection Postman
+Une collection Postman (export v2.1) peut être placée dans `docs/postman/`. Elle utilise les variables `base_url` et `token` (la variable `token` doit rester vide avant export).
 
-## License
+## Choix d'architecture
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Pourquoi la ressource principale appartient-elle à l'utilisateur, et que protège la Policy ?
+A rédiger par l'étudiant
+
+### À quel besoin réel d'un utilisateur de l'API répond le filtre ?
+A rédiger par l'étudiant
+
+### Quelle requête produirait un problème N+1 sans with(), et comment l'avez-vous évité ?
+A rédiger par l'étudiant
