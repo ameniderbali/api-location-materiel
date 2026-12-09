@@ -82,10 +82,33 @@ Une collection Postman (export v2.1) peut être placée dans `docs/postman/`. El
 ### Pourquoi la ressource principale appartient-elle à l'utilisateur, et que protège la Policy ?
 
 Chaque <Main> est créée par un utilisateur et garde son user_id. Cela permet de savoir à qui appartient chaque enregistrement. À la création, l'API prend l'utilisateur du jeton et jamais un user_id envoyé par le client, donc personne ne peut créer au nom d'un autre. La <Main>Policy protège les écritures : seul le propriétaire peut modifier ou supprimer sa <Main>. Un autre utilisateur, même connecté avec un jeton valide, reçoit un 403. La règle est écrite une seule fois dans la Policy, et le contrôleur et la Form Request l'appellen
-À quel besoin réel d'un utilisateur de l'API répond le filtre ?
+### À quel besoin réel d'un utilisateur de l'API répond le filtre ?
 
 Une application cliente (site, application mobile) veut afficher seulement les articles d'un thème, par exemple tous les articles « Blade ». Sans filtre, elle devrait télécharger tous les articles puis trier de son côté, ce qui est lent et coûteux. Avec ?tag=blade, le serveur renvoie directement la bonne liste, paginée, et refuse avec un 422 un tag qui n'existe pas.
 
 ### Quelle requête produirait un problème N+1 sans with(), et comment l'avez-vous évité ?
 
-GET /api/posts : pour chaque article, PostResource lit l'auteur, la catégorie et les tags. Sans with(), Laravel ferait 1 requête pour la liste, puis 3 requêtes de plus par article (1 + 3N). Je l'ai évité en chargeant les relations dans le contrôleur avec with('user', 'category', 'tags'), et la Resource les lit avec whenLoaded. preventLazyLoading lève une erreur si j'en oublie une. Pour les tags, withCount compte les articles en une seule requête.
+GET /api/posts : pour chaque article, PostResource lit l'auteur, la catégorie et les tags. Sans with(), Laravel ferait 1 requête pour la liste, puis 3 requêtes de plus par article (1 + 3N). Je l'ai évité en chargeant les relations dans le contrôleur avec with('user', 'category', 'tags'), et la Resource les lit avec whenLoaded. preventLazyLoading lève une erreur si j'en oublie une. Pour les tags, withCount compte les articles en une seule requêtee.
+withCount compte les articles en une seule requêtee.
+### Pourquoi la ressource principale appartient-elle à l'utilisateur, et que protège la Policy ?
+
+Chaque <Main> est créée par un utilisateur et garde son user_id. Cela permet de savoir à qui appartient chaque enregistrement. À la création, l'API prend l'utilisateur du jeton et jamais un user_id envoyé par le client, donc personne ne peut créer au nom d'un autre. La <Main>Policy protège les écritures : seul le propriétaire peut modifier ou supprimer sa <Main>. Un autre utilisateur, même connecté avec un jeton valide, reçoit un 403. La règle est écrite une seule fois dans la Policy, et le contrôleur et la Form Request l'appellen
+### À quel besoin réel d'un utilisateur de l'API répond le filtre ?
+
+Une application cliente (site, application mobile) veut afficher seulement les articles d'un thème, par exemple tous les articles « Blade ». Sans filtre, elle devrait télécharger tous les articles puis trier de son côté, ce qui est lent et coûteux. Avec ?tag=blade, le serveur renvoie directement la bonne liste, paginée, et refuse avec un 422 un tag qui n'existe pas.
+
+### Quelle requête produirait un problème N+1 sans with(), et comment l'avez-vous évité ?
+
+GET /api/posts : pour chaque article, PostResource lit l'auteur, la catégorie et les tags. Sans with(), Laravel ferait 1 requête pour la liste, puis 3 requêtes de plus par article (1 + 3N). Je l'ai évité en chargeant les relations dans le contrôleur avec with('user', 'category', 'tags'), et la Resource les lit avec whenLoaded. preventLazyLoading lève une erreur si j'en oublie une. Pour les tags, withCount compte les articles en une seule requêtee.
+withCount compte les articles en une seule requêtee.
+### Pourquoi la ressource principale appartient-elle à l'utilisateur, et que protège la Policy ?
+
+Chaque <Main> est créée par un utilisateur et garde son user_id. Cela permet de savoir à qui appartient chaque enregistrement. À la création, l'API prend l'utilisateur du jeton et jamais un user_id envoyé par le client, donc personne ne peut créer au nom d'un autre. La <Main>Policy protège les écritures : seul le propriétaire peut modifier ou supprimer sa <Main>. Un autre utilisateur, même connecté avec un jeton valide, reçoit un 403. La règle est écrite une seule fois dans la Policy, et le contrôleur et la Form Request l'appellen
+### À quel besoin réel d'un utilisateur de l'API répond le filtre ?
+
+Une application cliente (site, application mobile) veut afficher seulement les articles d'un thème, par exemple tous les articles « Blade ». Sans filtre, elle devrait télécharger tous les articles puis trier de son côté, ce qui est lent et coûteux. Avec ?tag=blade, le serveur renvoie directement la bonne liste, paginée, et refuse avec un 422 un tag qui n'existe pas.
+
+### Quelle requête produirait un problème N+1 sans with(), et comment l'avez-vous évité ?
+
+GET /api/posts : pour chaque article, PostResource lit l'auteur, la catégorie et les tags. Sans with(), Laravel ferait 1 requête pour la liste, puis 3 requêtes de plus par article (1 + 3N). Je l'ai évité en chargeant les relations dans le contrôleur avec with('user', 'category', 'tags'), et la Resource les lit avec whenLoaded. preventLazyLoading lève une erreur si j'en oublie une. Pour les tags, withCount compte les articles en une seule requêtee.
+withCount compte les articles en une seule requêtee.
